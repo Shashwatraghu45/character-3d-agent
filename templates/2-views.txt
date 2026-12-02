@@ -1,0 +1,17 @@
+Using the attached approved front.png as the exact design, create the remaining modeling reference views of the SAME character.
+
+CHARACTER DESCRIPTION
+{{CHARACTER}}
+
+Required views, each as a separate image:
+- left.png: character's left profile
+- back.png: back view
+
+Rules:
+- Match front.png exactly: face proportions, hair volume and hairline, clothing, accessories, colors, and asymmetric details. Do not mirror asymmetric details.
+- Same scale and alignment for front, profile, and back: head, eye, chin, and shoulder heights must line up.
+- Camera level, orthographic-looking, neutral pose, closed mouth, plain neutral gray background, soft even lighting.
+- Entire hair silhouette visible. Large solid hair shapes, no strands.
+- If a hidden feature is ambiguous, ask for a design decision instead of silently changing the character.
+
+Export real image files; do not rename another format to .png.

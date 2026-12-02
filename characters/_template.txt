@@ -1,0 +1,10 @@
+Copy this file to characters\<name>.txt (the file name becomes the character's folder name).
+Delete these instructions, then describe the character in plain words. Any fields you skip are left to the image model.
+
+Name:
+Concept (who they are, one sentence):
+Face and eyes:
+Hair (color, shape, length, bangs):
+Clothing and accessories:
+Colors:
+Must-keep details (asymmetry, emblem, scar, accessory):

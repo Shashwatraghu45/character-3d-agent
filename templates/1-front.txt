@@ -1,0 +1,11 @@
+Create a character design for modeling: ONE stylized anime character, head and shoulders bust, FRONT view only.
+
+CHARACTER DESCRIPTION
+{{CHARACTER}}
+
+Style: detailed stylized anime, not photorealistic. Large solid hair shapes, no individual strands. Enough face, hair, and clothing detail to recognize the character.
+Pose: neutral head position, relaxed shoulders, closed mouth, camera level, orthographic-looking framing, no perspective distortion.
+Background: plain neutral gray. Soft, even lighting. No baked-in shadows, depth of field, or effects hiding details.
+Keep the entire hair silhouette visible. Do not invent identifying features the description does not mention without noting them clearly.
+
+Save the result as front.png.
