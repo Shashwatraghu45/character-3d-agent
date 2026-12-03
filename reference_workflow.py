@@ -94,10 +94,10 @@ class Workflow:
         if claude is None:
             raise ValueError("Claude Code is missing. Run the setup for this operating system first.")
         prompt = (
-            f"Follow CLAUDE.md and BROWSER_WORKFLOW.txt. Create character {self.brief.stem}. "
+            f"Follow CLAUDE.md. Create character {self.brief.stem}. "
             "Generate each reference view with `reference_workflow.py generate` (Antigravity "
-            "headless) and use browser Gemini only as the documented fallback. Use the "
-            "reference-reviewer agent for automatic approval, allow only one full "
+            "headless). Read BROWSER_WORKFLOW.txt only if browser Gemini fallback is needed. "
+            "Use the reference-reviewer agent for automatic approval, allow only one full "
             "regeneration round, then hand the approved paths to the modeling agents. "
             "Resume saved state rather than resetting it. Stop on security checks, limits, "
             "missing tools for the selected generator, or a failed second review. Do not bypass permissions."
@@ -200,16 +200,38 @@ class Workflow:
             f"Generate exactly ONE image and save the original image file as {inbox / view} "
             "with its true extension (.png, .jpg or .webp). Write nothing else outside that folder."
         )
-        subprocess.run(
-            [agy, "-p", task, "--print-timeout", "5m"],
-            cwd=ROOT, timeout=360, check=True,
-        )
+        log_dir = self.folder.parent / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_path = log_dir / f"antigravity-attempt-{info['attempt']}-{view}.log"
+        try:
+            with log_path.open("w", encoding="utf-8") as log:
+                result = subprocess.run(
+                    [agy, "-p", task, "--print-timeout", "5m"],
+                    cwd=self.brief.parent.parent,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    timeout=360,
+                    check=False,
+                )
+        except subprocess.TimeoutExpired as error:
+            raise ValueError(
+                f"Antigravity timed out while generating {view}; inspect {log_path}. "
+                "The reserved request is consumed; do not resubmit it."
+            ) from error
+        if result.returncode != 0:
+            raise ValueError(
+                f"Antigravity failed with exit code {result.returncode} while generating {view}; "
+                f"inspect {log_path}. The reserved request is consumed; do not resubmit it."
+            )
         found = [p for p in inbox.glob(view + ".*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
         if len(found) != 1:
             raise ValueError(
                 f"Antigravity produced {len(found)} matching files in {inbox}; the {view} request is consumed. Inspect, do not resend."
             )
-        return self.ingest(view, found[0])
+        status = self.ingest(view, found[0])
+        status["generation_log"] = str(log_path)
+        return status
 
     def decide(self, report_path: Path) -> dict:
         state = self.load()

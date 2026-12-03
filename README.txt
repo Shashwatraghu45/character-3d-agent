@@ -2,10 +2,11 @@ CHARACTER-TO-3D AGENT KIT: v0.3 ANTIGRAVITY-FIRST PROTOTYPE
 
 QUICK START (step by step)
 1. Copy this whole folder to the computer (keep the hidden .claude folder).
-2. Install tools. Windows: right-click setup.ps1 > Run with PowerShell (or
+2. Install tools once on this computer. Windows: right-click setup.ps1 > Run with PowerShell (or
    `powershell -ExecutionPolicy Bypass -File setup.ps1`). Mac: `bash setup-macos.sh`.
    It installs Git, Python, Blender, Claude Code and the Antigravity CLI
    (`agy`, via Google's official installer) and tests Blender; it asks first.
+   Do not repeat setup for each character.
 3. Sign in to Antigravity yourself (a Google login cannot be automated): run
    `agy` once and follow the prompt. Then confirm in a NEW terminal: `agy --version`.
    Then test whether headless mode can create and save an image:
@@ -24,6 +25,26 @@ QUICK START (step by step)
 7. Many characters: just repeat step 5 with a new idea in the same session.
 If Claude stops, read its message: usual causes are an Antigravity sign-in,
 usage limit, or a failed second review.
+
+Token-conscious modeling
+- The planner's initial plan is capped at 500 words.
+- The builder reuses a completed character script when available. It keeps one
+  canonical script per character, separates shared build functions from
+  character-specific data, and patches only affected code.
+- Routine variations skip the Opus planning call. One builder task should handle
+  the entire modeling run rather than reloading context for each fix.
+- Modeling stops after three render/fix cycles per character. This excludes the
+  one-time setup smoke test and required final front/left/back, reload, and
+  mouth-open/closed verification renders. Two failed fixes for the same issue
+  may trigger Opus diagnosis, but do not add cycles.
+- Use one relevant preview at 512px or smaller for each fix. Blender's final
+  views and mouth checks are still required.
+- Antigravity console output is logged in output\\<name>\\logs. Blender verbose
+  output should also go to a character-specific log. Share only exit status,
+  artifact paths and a short relevant error excerpt with Claude, not full logs
+  or entire scripts.
+- Setup and smoke testing are once per computer. Do not reinstall tools or
+  repeat environment research for every new character.
 
 Goal
 Use browser Gemini or Antigravity for anime-style character reference images, then
@@ -118,7 +139,8 @@ AUTOMATED MODE: run a character
    Replace <name> with the filename without .txt. This starts Claude Code on
    Sonnet for Antigravity-first generation. Chrome is not required unless you
    choose the browser Gemini fallback. Keep the window open.
-3. The coordinator follows BROWSER_WORKFLOW.txt: submits one prompt per view,
+3. The coordinator follows CLAUDE.md and the selected generator's instructions.
+   It reads BROWSER_WORKFLOW.txt only if browser Gemini fallback is needed. It submits one prompt per view,
    downloads images, ingests actual files, and calls reference-reviewer (Sonnet).
    No routine manual reference-design approval is needed.
 4. If all five review checks pass, the helper copies approved references into

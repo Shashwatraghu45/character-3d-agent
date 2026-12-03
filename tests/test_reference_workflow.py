@@ -2,6 +2,7 @@ import copy
 import json
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -58,16 +59,38 @@ class ReferenceWorkflowTests(unittest.TestCase):
             task = command[2]
             target = task.split("save the original image file as ")[1].split(" with its true")[0]
             Path(target + ".png").write_bytes(png(7))
+            kwargs["stdout"].write("Antigravity generated one image.\n")
+            return subprocess.CompletedProcess(command, 0)
 
         with patch("reference_workflow.shutil.which", return_value="agy"), \
                 patch("reference_workflow.subprocess.run", side_effect=fake_agy) as run:
             result = self.workflow.generate("front")
         self.assertEqual(run.call_args.args[0][:2], ["agy", "-p"])
+        self.assertEqual(run.call_args.kwargs["cwd"], self.root)
+        self.assertIsNotNone(run.call_args.kwargs["stdout"])
+        self.assertEqual(
+            Path(result["generation_log"]).read_text(encoding="utf-8"),
+            "Antigravity generated one image.\n",
+        )
         self.assertIn("front", result["images"])
         with patch("reference_workflow.shutil.which", return_value=None):
             with self.assertRaisesRegex(ValueError, "agy"):
                 self.workflow.generate("left")
         self.assertNotIn("left", self.workflow.status()["requested"])
+
+    def test_antigravity_failure_is_logged_and_does_not_retry_reserved_request(self):
+        def fake_agy(command, **kwargs):
+            kwargs["stdout"].write("authentication failed\n")
+            return subprocess.CompletedProcess(command, 7)
+
+        with patch("reference_workflow.shutil.which", return_value="agy"), \
+                patch("reference_workflow.subprocess.run", side_effect=fake_agy):
+            with self.assertRaisesRegex(ValueError, "exit code 7.*antigravity-attempt-1-front.log"):
+                self.workflow.generate("front")
+        status = self.workflow.status()
+        self.assertEqual(status["requested"], ["front"])
+        log_path = self.workflow.folder.parent / "logs" / "antigravity-attempt-1-front.log"
+        self.assertIn("authentication failed", log_path.read_text(encoding="utf-8"))
 
     def test_approval_preserves_images_and_blocks_reset(self):
         self.generate_set()
@@ -189,6 +212,7 @@ class ReferenceWorkflowTests(unittest.TestCase):
                 self.workflow.run()
         lookup.assert_called_once_with("claude")
         self.assertEqual(run.call_args.args[0][:3], ["claude", "--model", "sonnet"])
+        self.assertIn("only if browser Gemini fallback is needed", run.call_args.args[0][3])
         self.assertEqual(run.call_args.kwargs["cwd"], self.root)
         with patch("reference_workflow.shutil.which", return_value=None):
             with self.assertRaisesRegex(ValueError, "Claude Code is missing"):

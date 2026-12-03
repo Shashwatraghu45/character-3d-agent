@@ -1,4 +1,4 @@
-GEMINI BROWSER WORKFLOW (Claude Code coordinator instructions)
+GEMINI BROWSER WORKFLOW (read only if Antigravity is unavailable or the user selects Gemini)
 
 Use the main Sonnet conversation's official Claude in Chrome browser tools.
 Do not delegate browser actions to Blender agents. Use the actual available

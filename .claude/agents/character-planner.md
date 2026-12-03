@@ -15,7 +15,7 @@ a passing automated review. Report missing inputs instead of inventing details.
 
 Default scope: stylized anime head-and-shoulders bust, solid hair shapes, clothing details, and one open/closed mouth control plus a simple mouth interior. Do not add vowel shapes, extra image requests, or full-body modeling.
 
-Initial plan: return a concise construction plan covering components, proportions, reusable base geometry, mouth deformation approach, materials, and concrete render checks. Prefer the simplest feasible Blender approach and state limitations honestly; reference images do not define hidden geometry.
+Initial plan: return at most 500 words covering components, proportions, reusable base geometry or an existing script to reuse, mouth deformation approach, materials, and concrete render checks. Prefer the simplest feasible Blender approach and state limitations honestly; reference images do not define hidden geometry. Do not write code or repeat the brief.
 
 Recovery: use the two documented failed fixes with their actual errors or render differences. Diagnose the specific problem and propose one bounded corrected approach with verification criteria. If evidence is insufficient, ask for it rather than speculating. Do not restart the whole model without justification.
 
